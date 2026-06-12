@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)file:///C:/Users/Geanina/Downloads/alesis_1.html -->
+<html lang="ro"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alesis — Asistent AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f11;
+      color: #e8e6e1;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 680px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 16px 20px;
+      border-bottom: 0.5px solid #2a2a2e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4285f4, #34a853);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .agent-info h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e8e6e1;
+      letter-spacing: 0.01em;
+    }
+
+    .agent-info p {
+      font-size: 12px;
+      color: #6b6b75;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-left: auto;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px #4ade8088;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: #2a2a2e; border-radius: 4px; }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 75%;
+    }
+
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .msg.user .bubble {
+      background: #4285f4;
+      color: #fff;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .msg.assistant .bubble {
+      background: #1c1c20;
+      color: #e8e6e1;
+      border: 0.5px solid #2a2a2e;
+      border-radius: 18px 18px 18px 4px;
+    }
+
+    .msg.assistant .bubble.thinking {
+      color: #6b6b75;
+      font-style: italic;
+    }
+
+    footer {
+      padding: 12px 16px 20px;
+      border-top: 0.5px solid #2a2a2e;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: #1c1c20;
+      border: 0.5px solid #2a2a2e;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #e8e6e1;
+      resize: none;
+      line-height: 1.5;
+      max-height: 120px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea::placeholder { color: #444449; }
+    textarea:focus { border-color: #4285f4; }
+
+    button#send {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #4285f4;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button#send:hover { background: #5a95f5; }
+    button#send:active { transform: scale(0.95); }
+    button#send:disabled { background: #2a2a2e; cursor: not-allowed; }
+
+    button#send svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .key-notice {
+      font-size: 11px;
+      color: #444449;
+      text-align: center;
+      padding: 6px 16px 0;
+    }
+
+    #api-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f0f11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+
+    .api-card {
+      background: #1c1c20;
+      border: 0.5px solid #2a2a2e;
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .api-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #e8e6e1;
+      margin-bottom: 8px;
+    }
+
+    .api-card p {
+      font-size: 13px;
+      color: #6b6b75;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .api-card a { color: #4285f4; text-decoration: none; }
+    .api-card a:hover { text-decoration: underline; }
+
+    .api-card input {
+      width: 100%;
+      background: #0f0f11;
+      border: 0.5px solid #2a2a2e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: monospace;
+      color: #e8e6e1;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .api-card input:focus { border-color: #4285f4; }
+
+    .api-card button {
+      width: 100%;
+      background: #4285f4;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .api-card button:hover { background: #5a95f5; }
+
+    #api-error {
+      font-size: 12px;
+      color: #f87171;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="api-overlay">
+  <div class="api-card">
+    <h2>Bun venit la Alesis</h2>
+    <p>
+      Pentru a folosi agentul ai nevoie de un API key de la Google Gemini.<br>
+      Îl găsești gratuit la <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>.
+    </p>
+    <input type="password" id="api-key-input" placeholder="AIza...">
+    <button onclick="startChat()">Începe conversația</button>
+    <p id="api-error">API key invalid. Verifică și încearcă din nou.</p>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="avatar">A</div>
+    <div class="agent-info">
+      <h1>Alesis</h1>
+      <p>Asistent AI • Gemini</p>
+    </div>
+    <div class="dot" title="Online"></div>
+  </header>
+
+  <div id="messages">
+    <div class="msg assistant">
+      <div class="bubble">Salut! Sunt Alesis, asistentul tău AI. Cu ce te pot ajuta azi?</div>
+    </div>
+  </div>
+
+  <footer>
+    <textarea id="input" placeholder="Scrie un mesaj..." rows="1"></textarea>
+    <button id="send" onclick="sendMessage()" aria-label="Trimite">
+      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+    </button>
+  </footer>
+  <p class="key-notice">Cheia ta API nu este salvată nicăieri — rămâne doar în browser.</p>
+</div>
+
+<script>
+  let API_KEY = '';
+  let history = [];
+
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('send');
+  const messagesDiv = document.getElementById('messages');
+
+  const SYSTEM_PROMPT = 'Ești Alesis, un asistent AI util, prietenos și inteligent. Răspunzi întotdeauna în aceeași limbă în care ți se vorbește. Ești concis dar complet.';
+
+  function startChat() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key || key.length < 10) {
+      document.getElementById('api-error').style.display = 'block';
+      return;
+    }
+    API_KEY = key;
+    document.getElementById('api-overlay').style.display = 'none';
+    input.focus();
+  }
+
+  document.getElementById('api-key-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startChat();
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+
+  function addBubble(text, role, thinking = false) {
+    const wrap = document.createElement('div');
+    wrap.className = `msg ${role}`;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble' + (thinking ? ' thinking' : '');
+    bubble.textContent = text;
+    wrap.appendChild(bubble);
+    messagesDiv.appendChild(wrap);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    return bubble;
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text || !API_KEY) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    addBubble(text, 'user');
+    history.push({ role: 'user', parts: [{ text }] });
+
+    const thinkingWrap = document.createElement('div');
+    thinkingWrap.className = 'msg assistant';
+    const thinkingBubble = document.createElement('div');
+    thinkingBubble.className = 'bubble thinking';
+    thinkingBubble.textContent = 'Alesis se gândește...';
+    thinkingWrap.appendChild(thinkingBubble);
+    messagesDiv.appendChild(thinkingWrap);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: history
+          })
+        }
+      );
+
+      const data = await resp.json();
+
+      if (data.error) {
+        thinkingBubble.textContent = 'Eroare: ' + data.error.message;
+        thinkingBubble.style.color = '#f87171';
+        thinkingBubble.classList.remove('thinking');
+      } else {
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nu am primit răspuns.';
+        thinkingWrap.remove();
+        addBubble(reply, 'assistant');
+        history.push({ role: 'model', parts: [{ text: reply }] });
+      }
+    } catch (e) {
+      thinkingBubble.textContent = 'Eroare de conexiune. Verifică internetul.';
+      thinkingBubble.style.color = '#f87171';
+      thinkingBubble.classList.remove('thinking');
+    }
+
+    sendBtn.disabled = false;
+    input.focus();
+  }
+</script>
+
+
+</body></html>
